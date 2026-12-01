@@ -1,4 +1,4 @@
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111816);--ink:light-dark(#1c2321,#e9efec);--mute:light-dark(#5a6662,#9fb0aa);--line:light-dark(#dfe5e2,#2a3532);--panel:light-dark(#f4f7f5,#18211e);--band:light-dark(#0f5e48,#0c3f31);--over:light-dark(#c8422e,#ff7a63);--field:light-dark(#ffffff,#0f1513)}
+:root{color-scheme:light;--bg:light-dark(#ffffff,#111816);--ink:light-dark(#1c2321,#e9efec);--mute:light-dark(#5a6662,#9fb0aa);--line:light-dark(#dfe5e2,#2a3532);--panel:light-dark(#f4f7f5,#18211e);--band:light-dark(#0f5e48,#0c3f31);--over:light-dark(#c8422e,#ff7a63);--field:light-dark(#ffffff,#0f1513)}
 *{box-sizing:border-box;min-width:0}
 body{background:var(--bg);color:var(--ink);font:17px/1.5 Figtree,system-ui,sans-serif;margin:0;overflow-x:clip}
 .wrap{max-width:1180px;margin:0 auto}
@@ -70,7 +70,15 @@ input{width:100%;font:17px Figtree,sans-serif;color:var(--ink);background:var(--
 .empty b{display:block;color:var(--ink);font-size:19px;margin-bottom:4px}
 .stack{display:grid;gap:clamp(20px,3vw,32px)}
 details{margin-top:6px}
-summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;list-style:none}
+summary::-webkit-details-marker{display:none}
+.budgetb{justify-content:space-between;gap:12px;margin-top:14px;min-height:52px;padding:0 16px;border:1.5px solid var(--band);border-radius:12px;background:var(--field);color:var(--band);font-size:17px;transition:background .15s,transform .12s}
+.budgetb:hover{background:color-mix(in srgb,var(--band) 8%,var(--field))}
+.budgetb:active{transform:scale(.98)}
+.budgetb b{font-weight:800}
+.chev{transition:transform .25s;font-size:15px}
+details[open] .budgetb .chev{transform:rotate(180deg)}
+details[open] .budgetb{background:color-mix(in srgb,var(--band) 8%,var(--field))}
 .note{font-size:15px;color:var(--mute);margin:8px 0 0}
 .foot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:28px;color:var(--mute);font-size:15px}
 .foot .link{color:var(--mute)}

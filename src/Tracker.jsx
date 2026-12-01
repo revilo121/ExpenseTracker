@@ -184,7 +184,10 @@ export default function Tracker({ user }) {
               <div key={msgKey} className={'msg' + (msg.err ? ' err' : msg.text ? ' ok' : '')} role="status">{msg.text}</div>
             </form>
             <details data-guide="budget">
-              <summary>Monthly budget</summary>
+              <summary className="budgetb">
+                <span>{budget > 0 ? <>Monthly budget: <b>{formatMoney(budget)}</b></> : "Set a monthly budget"}</span>
+                <span className="chev" aria-hidden="true">▾</span>
+              </summary>
               <label htmlFor="budget">Budget for every month</label>
               <div className="amt">
                 <span>₱</span>
