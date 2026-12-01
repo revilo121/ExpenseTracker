@@ -29,3 +29,9 @@ create policy "own expenses" on public.expenses
 drop policy if exists "own settings" on public.settings;
 create policy "own settings" on public.settings
   for all using (user_id = auth.uid()) with check (user_id = auth.uid());
+
+-- Let signed-in users reach the tables through the API. Newer Supabase
+-- projects don't grant this automatically; the policies above still limit
+-- each person to their own rows.
+grant select, insert, update, delete on public.expenses to authenticated;
+grant select, insert, update, delete on public.settings to authenticated;
