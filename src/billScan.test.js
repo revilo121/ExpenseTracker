@@ -80,7 +80,7 @@ describe('parseBill on real phone photos', () => {
     const page = `No 2115, Voice
       tere  Addroas; Nt prc MERALC ;
       Customer Account Number (CAN) Due Date
-      0610727571 03 Dec 2026
+      0123456789 03 Dec 2026
       a lease Pay
       1 lease Fa
       3,039.59`;
@@ -101,7 +101,7 @@ describe('parseBill on real phone photos', () => {
       TOTAL AMOUNT AFTER DUE ATE | a`;
     expect(parseBill(water, '2026-12-01').amountCents).toBe(137561);
     const meralco = `Customer Account Number (CAN) Due Date
-      0610727571 03 Dec 2026
+      0123456789 03 Dec 2026
       se Pay
       p3,039.59`;
     expect(parseBill(meralco, '2026-12-01')).toEqual({ biller: 'Meralco', amountCents: 303959, dueDate: '2026-12-03' });
