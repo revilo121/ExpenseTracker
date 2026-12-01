@@ -92,3 +92,28 @@ describe('ordinal', async () => {
       ['1st', '2nd', '3rd', '4th', '11th', '12th', '13th', '21st', '22nd', '23rd', '31st']);
   });
 });
+
+describe('statistics helpers', async () => {
+  const { monthsBack, monthlyTotals, niceCeil } = await import('./lib.js');
+  it('lists months back across a year boundary', () => {
+    expect(monthsBack('2027-02', 4)).toEqual(['2026-11', '2026-12', '2027-01', '2027-02']);
+  });
+  it('totals by month and category, ignoring months outside the range', () => {
+    const rows = monthlyTotals([
+      { spent_on: '2026-11-03', category: 'groceries', amount_cents: 1000 },
+      { spent_on: '2026-11-20', category: 'groceries', amount_cents: 500 },
+      { spent_on: '2026-12-01', category: 'bills', amount_cents: 2000 },
+      { spent_on: '2026-09-01', category: 'bills', amount_cents: 9999 },
+    ], ['2026-11', '2026-12']);
+    expect(rows).toEqual([
+      { month: '2026-11', total: 1500, byCat: { groceries: 1500 } },
+      { month: '2026-12', total: 2000, byCat: { bills: 2000 } },
+    ]);
+  });
+  it('rounds axis maxima up to friendly numbers', () => {
+    expect(niceCeil(1830000)).toBe(2000000);
+    expect(niceCeil(2100000)).toBe(2500000);
+    expect(niceCeil(4300000)).toBe(5000000);
+    expect(niceCeil(5100000)).toBe(10000000);
+  });
+});

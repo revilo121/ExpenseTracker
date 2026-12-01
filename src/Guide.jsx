@@ -9,6 +9,7 @@ const STEPS = [
   { target: 'breakdown', title: 'Where the money went', text: 'Every category you spent on, from biggest to smallest, with its share of the month.' },
   { target: 'list', title: 'Every expense', text: 'Everything you added this month, newest first. Made a mistake? Tap the ✕ next to it to delete it.' },
   { target: 'months', title: 'Past months', text: 'Use the arrows to look back at earlier months. Your expenses are saved, so you can check them anytime, on your phone or computer.' },
+  { target: 'statstab', title: 'Statistics', text: 'Press the Statistics button to see a chart of your spending month by month, your average, and how this month compares.' },
   { target: 'budget', title: 'A monthly budget (optional)', text: 'Open Monthly budget and type how much you want to spend each month. The top will show how much is left, and warn you if you go over.' },
   { title: 'You are all set!', text: 'You can open this guide again anytime with the Guide button at the top.' },
 ];

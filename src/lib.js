@@ -6,7 +6,7 @@ export const CATEGORIES = [
   { id: 'transport', name: 'Car & transport', color: '#7b62d6' },
   { id: 'eating', name: 'Eating out', color: '#ef7d3c' },
   { id: 'gifts', name: 'Gifts & family', color: '#2fb3b3' },
-  { id: 'other', name: 'Other', color: '#8a948f' },
+  { id: 'other', name: 'Other', color: '#5d6762' },
 ];
 
 export const categoryOf = (id) => CATEGORIES.find((c) => c.id === id) || CATEGORIES[CATEGORIES.length - 1];
@@ -111,3 +111,31 @@ export function ordinal(n) {
   const s = n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th';
   return n + s;
 }
+
+/** The `n` months ending with `month`, oldest first, as YYYY-MM. */
+export const monthsBack = (month, n) => Array.from({ length: n }, (_, i) => shiftMonth(month, i - n + 1));
+
+/** Per-month totals and per-category totals for the given months (oldest first). */
+export function monthlyTotals(expenses, months) {
+  const rows = new Map(months.map((m) => [m, { month: m, total: 0, byCat: {} }]));
+  for (const x of expenses) {
+    const row = rows.get(x.spent_on.slice(0, 7));
+    if (!row) continue;
+    const cat = categoryOf(x.category).id;
+    row.total += x.amount_cents;
+    row.byCat[cat] = (row.byCat[cat] || 0) + x.amount_cents;
+  }
+  return months.map((m) => rows.get(m));
+}
+
+/** A round axis maximum at or above `cents` (1, 2, 2.5 or 5 times a power of ten). */
+export function niceCeil(cents) {
+  if (cents <= 0) return 100000;
+  const p = 10 ** Math.floor(Math.log10(cents));
+  return [1, 2, 2.5, 5, 10].map((k) => k * p).find((v) => v >= cents);
+}
+
+export const shortMonth = (month) => {
+  const [y, m] = month.split('-').map(Number);
+  return new Date(y, m - 1, 1).toLocaleDateString(undefined, { month: 'short' });
+};

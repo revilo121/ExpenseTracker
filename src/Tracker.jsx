@@ -3,6 +3,7 @@ import { supabase } from './supabase.js';
 import Bills from './Bills.jsx';
 import Guide from './Guide.jsx';
 import Calendar from './Calendar.jsx';
+import Stats from './Stats.jsx';
 import { useCountUp, useMounted } from './motion.js';
 import {
   CATEGORIES, billStatus, categoryOf, formatMoney, isoDate, monthName, monthRange, shiftMonth, toCents, totalsByCategory,
@@ -25,6 +26,17 @@ export default function Tracker({ user }) {
   const [bills, setBills] = useState([]);
   const [day, setDay] = useState(null);
   const [calOpen, setCalOpen] = useState(false);
+  const [view, setView] = useState(() => (location.hash === '#stats' ? 'stats' : 'month'));
+
+  // Statistics live at #stats so the phone's back button returns to the month.
+  useEffect(() => {
+    const onHash = () => setView(location.hash === '#stats' ? 'stats' : 'month');
+    addEventListener('hashchange', onHash);
+    return () => removeEventListener('hashchange', onHash);
+  }, []);
+  useEffect(() => { scrollTo(0, 0); }, [view]);
+  const openStats = () => { setCalOpen(false); location.hash = 'stats'; };
+  const closeStats = () => { if (location.hash === '#stats') history.back(); else setView('month'); };
   const [msgKey, setMsgKey] = useState(0);
   const mounted = useMounted();
 
@@ -125,6 +137,10 @@ export default function Tracker({ user }) {
   const urgentText = (b) => b.s.kind === 'overdue' ? `${b.name} is overdue`
     : b.s.kind === 'today' ? `${b.name} is due today`
     : `${b.name} due ${b.s.days === 1 ? 'tomorrow' : `in ${b.s.days} days`}`;
+
+  if (view === 'stats') {
+    return <Stats onBack={closeStats} onOpenMonth={(m) => { goTo(m); closeStats(); }} />;
+  }
 
   return (
     <>
@@ -278,12 +294,19 @@ export default function Tracker({ user }) {
       {calOpen ? (
         <Calendar month={month} expenses={expenses} bills={bills} selected={day} onClose={() => setCalOpen(false)}
           onSelect={(d) => { setDay(d); setConfirmId(null); if (d) setTimeout(() => document.querySelector('[data-guide="list"]')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50); }} />
-      ) : (
-        <button type="button" className="caltab" data-guide="caltab" onClick={() => setCalOpen(true)} aria-label="Open calendar">
-          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5" fill="none" stroke="currentColor" strokeWidth="2"/><path d="M3.5 10h17M8 3v4M16 3v4" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/><circle cx="8.5" cy="14.5" r="1.3" fill="currentColor"/><circle cx="12" cy="14.5" r="1.3" fill="currentColor"/><circle cx="15.5" cy="14.5" r="1.3" fill="currentColor"/></svg>
-          <span>Calendar</span>
+      ) : null}
+      <div className="sidetabs">
+        <button type="button" className="caltab statstab" data-guide="statstab" onClick={openStats} aria-label="Open statistics">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 20V11M10 20V5M15 20v-7M20 20V8" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"/></svg>
+          <span>Statistics</span>
         </button>
-      )}
+        {!calOpen && (
+          <button type="button" className="caltab" data-guide="caltab" onClick={() => setCalOpen(true)} aria-label="Open calendar">
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5" fill="none" stroke="currentColor" strokeWidth="2"/><path d="M3.5 10h17M8 3v4M16 3v4" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/><circle cx="8.5" cy="14.5" r="1.3" fill="currentColor"/><circle cx="12" cy="14.5" r="1.3" fill="currentColor"/><circle cx="15.5" cy="14.5" r="1.3" fill="currentColor"/></svg>
+            <span>Calendar</span>
+          </button>
+        )}
+      </div>
       {guideOpen && <Guide onClose={closeGuide} />}
     </>
   );
