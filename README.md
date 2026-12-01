@@ -5,7 +5,7 @@ A simple monthly expense tracker, built for everyday use on a phone or computer.
 - Add an expense in a few taps: amount, category, date, optional note
 - See the month's total, a colour bar by category, and how much budget is left
 - Keep a list of monthly bills (Meralco, water, PLDT…) with due dates; see what's paid, due soon, or overdue, and mark a bill paid in one tap
-- A calendar of the month: each day shaded by how much was spent, with bill due dates marked; tap a day to see its expenses
+- A calendar of the month behind a Calendar tab on the side: opens as a floating panel (the page stays usable), each day shaded by spending, bill due dates marked; tap a day to see its expenses
 - Browse past months, delete mistakes
 - A step-by-step guide on first visit (reopen anytime with the Guide button), and gentle animations that turn off when the device asks for reduced motion
 - Each person signs in with email and password; data syncs across devices

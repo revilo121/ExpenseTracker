@@ -5,7 +5,7 @@ const STEPS = [
   { target: 'total', title: 'Your month at a glance', text: 'This big number is how much you have spent this month. The coloured bar shows what the money went to, one colour per category.' },
   { target: 'add', title: 'Adding an expense', text: 'Type how much it cost, tap what it was for, then press Save expense. The date is today unless you change it. A note like "SM Supermarket" is optional.' },
   { target: 'bills', title: 'Your monthly bills', text: 'Add the bills you pay every month, like Meralco, Water or PLDT, and the day they are due. You will see which are due soon or overdue. When you pay one, tap Mark paid.' },
-  { target: 'calendar', title: 'The calendar', text: 'Each day shows how much you spent. Darker green means a bigger spending day, and the small dots are bills due. Tap a day to see just that day\'s expenses.' },
+  { target: 'caltab', title: 'The calendar', text: 'Press the Calendar button on the side to see your month day by day. Darker green means a bigger spending day, and small dots are bills due. Tap a day to see its expenses, and press ✕ to close it.' },
   { target: 'breakdown', title: 'Where the money went', text: 'Every category you spent on, from biggest to smallest, with its share of the month.' },
   { target: 'list', title: 'Every expense', text: 'Everything you added this month, newest first. Made a mistake? Tap the ✕ next to it to delete it.' },
   { target: 'months', title: 'Past months', text: 'Use the arrows to look back at earlier months. Your expenses are saved, so you can check them anytime, on your phone or computer.' },

@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { billDueDate, calendarDays, compactMoney, formatMoney, isoDate } from './lib.js';
 
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -6,7 +6,7 @@ const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 /** Spending level 0-4 for shading, on a square-root scale so small days still show. */
 const level = (cents, max) => (cents <= 0 || max <= 0 ? 0 : Math.max(1, Math.ceil(Math.sqrt(cents / max) * 4)));
 
-export default function Calendar({ month, expenses, bills, selected, onSelect }) {
+export default function Calendar({ month, expenses, bills, selected, onSelect, onClose }) {
   const today = isoDate();
   const days = useMemo(() => calendarDays(month), [month]);
 
@@ -26,14 +26,23 @@ export default function Calendar({ month, expenses, bills, selected, onSelect })
     return out;
   }, [bills, expenses, month]);
 
+  useEffect(() => {
+    const key = (e) => { if (e.key === 'Escape') onClose(); };
+    addEventListener('keydown', key);
+    return () => removeEventListener('keydown', key);
+  }, [onClose]);
+
   const biggest = max > 0 ? Object.keys(byDay).find((d) => byDay[d] === max) : null;
   const spendDays = Object.keys(byDay).length;
 
   return (
-    <section className="card" data-guide="calendar">
+    <section className="card calpanel" role="dialog" aria-modal="false" aria-labelledby="cal-title">
       <div className="cardhead">
-        <h2>Calendar</h2>
-        {selected && <button type="button" className="link" onClick={() => onSelect(null)}>Show all days</button>}
+        <h2 id="cal-title">{new Date(month + '-01T12:00').toLocaleDateString(undefined, { month: 'long' })} calendar</h2>
+        <span className="calhead-r">
+          {selected && <button type="button" className="link" onClick={() => onSelect(null)}>Show all days</button>}
+          <button type="button" className="calx" aria-label="Close calendar" onClick={onClose}>✕</button>
+        </span>
       </div>
       <p className="calsum">
         {spendDays
