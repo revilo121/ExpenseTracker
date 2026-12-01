@@ -66,3 +66,21 @@ describe('bills', async () => {
     expect(billStatus(5, '2027-01', '2026-12-01', false).kind).toBe('upcoming');
   });
 });
+
+describe('calendar', async () => {
+  const { calendarDays, compactMoney } = await import('./lib.js');
+  it('builds Sunday-first weeks padded with neighbouring days', () => {
+    const d = calendarDays('2026-12'); // Dec 1 2026 is a Tuesday
+    expect(d.length).toBe(35);
+    expect(d.slice(0, 3).map((c) => [c.day, c.inMonth])).toEqual([[29, false], [30, false], [1, true]]);
+    expect(d.at(-1)).toMatchObject({ iso: '2027-01-02', inMonth: false });
+    expect(calendarDays('2026-08').length).toBe(42); // Aug 2026 starts Saturday, needs 6 weeks
+  });
+  it('shortens amounts', () => {
+    expect(compactMoney(85000)).toBe('₱850');
+    expect(compactMoney(123456)).toBe('₱1.2k');
+    expect(compactMoney(300000)).toBe('₱3k');
+    expect(compactMoney(1550000)).toBe('₱16k');
+    expect(compactMoney(130000000)).toBe('₱1.3M');
+  });
+});

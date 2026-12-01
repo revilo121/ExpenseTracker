@@ -16,7 +16,7 @@ const shortDate = (iso) =>
 
 const emptyForm = { id: null, name: '', dueDay: '', amount: '' };
 
-export default function Bills({ month, expenses, onPaid, say }) {
+export default function Bills({ month, expenses, onPaid, say, onBillsChange }) {
   const today = isoDate();
   const [bills, setBills] = useState(null); // null = loading
   const [editing, setEditing] = useState(false);
@@ -37,6 +37,7 @@ export default function Bills({ month, expenses, onPaid, say }) {
   }
 
   useEffect(() => { loadBills(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (bills) onBillsChange?.(bills); }, [bills]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const paidFor = (billId) => expenses.filter((x) => x.bill_id === billId);
 

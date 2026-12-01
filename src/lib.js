@@ -82,3 +82,26 @@ export function billStatus(dueDay, month, today, paid) {
   if (days === 0) return { kind: 'today', due, days: 0 };
   return { kind: days <= 5 ? 'soon' : 'upcoming', due, days };
 }
+
+/** Calendar cells for a YYYY-MM month: whole weeks, Sunday first, padded with neighbouring days. */
+export function calendarDays(month) {
+  const [y, m] = month.split('-').map(Number);
+  const first = new Date(y, m - 1, 1);
+  const start = new Date(y, m - 1, 1 - first.getDay());
+  const daysInMonth = new Date(y, m, 0).getDate();
+  const count = Math.ceil((first.getDay() + daysInMonth) / 7) * 7;
+  return Array.from({ length: count }, (_, i) => {
+    const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+    const iso = isoDate(d);
+    return { iso, day: d.getDate(), inMonth: iso.slice(0, 7) === month };
+  });
+}
+
+/** Short peso amounts for small spaces: ₱850, ₱1.2k, ₱15k, ₱1.3M. */
+export function compactMoney(cents) {
+  const p = cents / 100;
+  if (p < 1000) return '₱' + Math.round(p);
+  if (p < 10000) return '₱' + (Math.round(p / 100) / 10).toString().replace(/\.0$/, '') + 'k';
+  if (p < 1e6) return '₱' + Math.round(p / 1000) + 'k';
+  return '₱' + (Math.round(p / 1e5) / 10).toString().replace(/\.0$/, '') + 'M';
+}

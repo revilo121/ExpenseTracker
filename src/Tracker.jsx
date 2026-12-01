@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { supabase } from './supabase.js';
 import Bills from './Bills.jsx';
 import Guide from './Guide.jsx';
+import Calendar from './Calendar.jsx';
 import { useCountUp, useMounted } from './motion.js';
 import {
   CATEGORIES, categoryOf, formatMoney, isoDate, monthName, monthRange, shiftMonth, toCents, totalsByCategory,
@@ -21,6 +22,8 @@ export default function Tracker({ user }) {
   const [confirmId, setConfirmId] = useState(null);
   const [guideOpen, setGuideOpen] = useState(!guideSeen());
   const [dir, setDir] = useState('');
+  const [bills, setBills] = useState([]);
+  const [day, setDay] = useState(null);
   const [msgKey, setMsgKey] = useState(0);
   const mounted = useMounted();
 
@@ -103,12 +106,13 @@ export default function Tracker({ user }) {
     setExpenses((xs) => xs.filter((x) => x.id !== id));
   }
 
-  const goTo = (m) => { setConfirmId(null); setDir(m > month ? 'next' : 'prev'); setMonth(m); };
+  const goTo = (m) => { setConfirmId(null); setDay(null); setDir(m > month ? 'next' : 'prev'); setMonth(m); };
   const closeGuide = () => { setGuideOpen(false); try { localStorage.setItem(GUIDE_KEY, '1'); } catch { /* private mode */ } };
 
   const total = useMemo(() => expenses.reduce((s, x) => s + x.amount_cents, 0), [expenses]);
   const byCat = useMemo(() => totalsByCategory(expenses), [expenses]);
   const shownTotal = useCountUp(total);
+  const shownList = day ? expenses.filter((x) => x.spent_on === day) : expenses;
   const scale = Math.max(total, budget) || 1;
   const left = budget - total;
 
@@ -199,7 +203,10 @@ export default function Tracker({ user }) {
 
           <div className="stack">
             <Bills month={month} expenses={expenses} say={say}
-              onPaid={(m) => { if (m !== month) setMonth(m); else load(month); }} />
+              onPaid={(m) => { if (m !== month) setMonth(m); else load(month); }} onBillsChange={setBills} />
+
+            <Calendar month={month} expenses={expenses} bills={bills} selected={day}
+              onSelect={(d) => { setDay(d); setConfirmId(null); if (d) setTimeout(() => document.querySelector('[data-guide="list"]')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50); }} />
 
             <section className="card" data-guide="breakdown">
               <h2>Where the money went</h2>
@@ -217,9 +224,13 @@ export default function Tracker({ user }) {
             </section>
 
             <section className="card" data-guide="list">
-              <h2>Every expense</h2>
+              <div className="cardhead">
+                <h2>{day ? new Date(day + 'T12:00').toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' }) : 'Every expense'}</h2>
+                {day && <button type="button" className="link" onClick={() => setDay(null)}>Show all</button>}
+              </div>
+              {day && <p className="calsum">{shownList.length ? `${formatMoney(shownList.reduce((s, x) => s + x.amount_cents, 0))} on ${shownList.length} ${shownList.length === 1 ? 'thing' : 'things'}` : 'Nothing spent on this day.'}</p>}
               <ul className="list">
-                {expenses.length ? expenses.map((x) => {
+                {shownList.length ? shownList.map((x) => {
                   const c = categoryOf(x.category);
                   const d = new Date(x.spent_on + 'T12:00');
                   return (
@@ -238,7 +249,7 @@ export default function Tracker({ user }) {
                     </li>
                   );
                 }) : (
-                  <li className="empty"><b>No expenses in {monthName(month)}</b>Add the first one with the form.</li>
+                  <li className="empty">{day ? <><b>Nothing on this day</b>Tap another day, or Show all.</> : <><b>No expenses in {monthName(month)}</b>Add the first one with the form.</>}</li>
                 )}
               </ul>
             </section>
