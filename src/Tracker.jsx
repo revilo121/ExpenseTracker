@@ -34,7 +34,13 @@ export default function Tracker({ user }) {
       .order('spent_on', { ascending: false })
       .order('created_at', { ascending: false });
     setLoading(false);
-    if (error) return say('Could not load expenses. Check your connection and try again.', true);
+    if (error) {
+      console.error('Supabase load error', error);
+      const missing = error.code === 'PGRST205' || error.code === '42P01';
+      return say(missing
+        ? 'The database tables are missing. Run supabase/schema.sql in the Supabase SQL Editor.'
+        : `Could not load expenses (${error.code || error.message}). Check your connection and try again.`, true);
+    }
     setExpenses(data);
   }, []);
 
