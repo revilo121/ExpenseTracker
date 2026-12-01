@@ -5,7 +5,7 @@ describe('toCents', () => {
   it('parses plain and formatted amounts', () => {
     expect(toCents('12')).toBe(1200);
     expect(toCents('12.5')).toBe(1250);
-    expect(toCents('$1,200.99')).toBe(120099);
+    expect(toCents('₱1,200.99')).toBe(120099);
     expect(toCents('0.1')).toBe(10);
   });
   it('rejects junk', () => {
@@ -39,5 +39,12 @@ describe('totalsByCategory', () => {
       ['groceries', 1200],
       ['other', 100],
     ]);
+  });
+});
+
+describe('formatMoney', () => {
+  it('shows pesos with thousands separators', async () => {
+    const { formatMoney } = await import('./lib.js');
+    expect(formatMoney(123456)).toBe('₱1,234.56');
   });
 });

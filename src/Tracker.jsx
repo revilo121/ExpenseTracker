@@ -138,7 +138,7 @@ export default function Tracker({ user }) {
             <form onSubmit={addExpense} noValidate>
               <label htmlFor="amount">How much?</label>
               <div className="amt">
-                <span>$</span>
+                <span>₱</span>
                 <input id="amount" ref={amountRef} inputMode="decimal" autoComplete="off" placeholder="0.00"
                   value={amount} onChange={(e) => setAmount(e.target.value)} />
               </div>
@@ -157,7 +157,7 @@ export default function Tracker({ user }) {
                 </div>
                 <div>
                   <label htmlFor="note">Note (optional)</label>
-                  <input id="note" maxLength={80} placeholder="e.g. Walmart" value={note} onChange={(e) => setNote(e.target.value)} />
+                  <input id="note" maxLength={80} placeholder="e.g. SM Supermarket" value={note} onChange={(e) => setNote(e.target.value)} />
                 </div>
               </div>
               <button className="primary" type="submit">Save expense</button>
@@ -167,8 +167,8 @@ export default function Tracker({ user }) {
               <summary>Monthly budget</summary>
               <label htmlFor="budget">Budget for every month</label>
               <div className="amt">
-                <span>$</span>
-                <input id="budget" inputMode="decimal" placeholder="e.g. 2000" value={budgetText} onChange={(e) => onBudget(e.target.value)} />
+                <span>₱</span>
+                <input id="budget" inputMode="decimal" placeholder="e.g. 20000" value={budgetText} onChange={(e) => onBudget(e.target.value)} />
               </div>
               <p className="note">Leave empty for no budget. The white line on the bar shows where it ends.</p>
             </details>

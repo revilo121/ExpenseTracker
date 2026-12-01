@@ -35,7 +35,7 @@ export const monthName = (month) => {
   return new Date(y, m - 1, 1).toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
 };
 
-/** Parse what someone typed ("12.5", "$1,200") into whole cents; NaN if not a number. */
+/** Parse what someone typed ("12.5", "₱1,200") into whole cents; NaN if not a number. */
 export function toCents(text) {
   const cleaned = String(text).replace(/[^0-9.]/g, '');
   if (!cleaned || (cleaned.match(/\./g) || []).length > 1) return NaN;
@@ -43,7 +43,7 @@ export function toCents(text) {
 }
 
 export const formatMoney = (cents) =>
-  '$' + (cents / 100).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  '₱' + (cents / 100).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 /** Totals per category, largest first, skipping empty ones. */
 export function totalsByCategory(expenses) {
