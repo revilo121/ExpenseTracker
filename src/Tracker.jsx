@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { supabase } from './supabase.js';
+import Bills from './Bills.jsx';
 import {
   CATEGORIES, categoryOf, formatMoney, isoDate, monthName, monthRange, shiftMonth, toCents, totalsByCategory,
 } from './lib.js';
@@ -28,7 +29,7 @@ export default function Tracker({ user }) {
     const [from, to] = monthRange(m);
     const { data, error } = await supabase
       .from('expenses')
-      .select('id, amount_cents, category, note, spent_on, created_at')
+      .select('id, amount_cents, category, note, spent_on, created_at, bill_id')
       .gte('spent_on', from)
       .lte('spent_on', to)
       .order('spent_on', { ascending: false })
@@ -181,6 +182,9 @@ export default function Tracker({ user }) {
           </section>
 
           <div className="stack">
+            <Bills month={month} expenses={expenses} say={say}
+              onPaid={(m) => { if (m !== month) setMonth(m); else load(month); }} />
+
             <section className="card">
               <h2>Where the money went</h2>
               <div className="brk">

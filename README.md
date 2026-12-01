@@ -4,6 +4,7 @@ A simple monthly expense tracker, built for everyday use on a phone or computer.
 
 - Add an expense in a few taps: amount, category, date, optional note
 - See the month's total, a colour bar by category, and how much budget is left
+- Keep a list of monthly bills (Meralco, water, PLDT…) with due dates; see what's paid, due soon, or overdue, and mark a bill paid in one tap
 - Browse past months, delete mistakes
 - Each person signs in with email and password; data syncs across devices
 
@@ -13,7 +14,7 @@ Built with React + Vite, with [Supabase](https://supabase.com) (free tier) for l
 
 ### 1. Create the Supabase project
 1. Sign up at [supabase.com](https://supabase.com) and create a new project (the free plan is plenty).
-2. Open **SQL Editor → New query**, paste the contents of [`supabase/schema.sql`](supabase/schema.sql), and click **Run**. This creates the tables and the security rules that keep each person's data private.
+2. Open **SQL Editor → New query**, paste the contents of [`supabase/schema.sql`](supabase/schema.sql), and click **Run**. This creates the tables and the security rules that keep each person's data private. The script is safe to run again: after an update that changes it, paste and run the whole file again.
 3. Open **Project Settings → API** and note the **Project URL** and the **anon public** key.
 4. Optional: under **Authentication → Sign In / Providers → Email**, turn off **Confirm email** if you don't want new accounts to need an email confirmation.
 
@@ -45,6 +46,7 @@ src/
   App.jsx       session handling: setup notice, sign-in, or tracker
   Auth.jsx      sign in / create account
   Tracker.jsx   the monthly view: totals, add form, breakdown, list
+  Bills.jsx     monthly bills with due dates and paid status
   lib.js        categories, money and date helpers (tested in lib.test.js)
   supabase.js   Supabase client from env vars
 supabase/schema.sql   tables + row-level security

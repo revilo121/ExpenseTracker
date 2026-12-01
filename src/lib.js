@@ -56,3 +56,29 @@ export function totalsByCategory(expenses) {
     .map((c) => ({ ...c, cents: sums.get(c.id) }))
     .sort((a, b) => b.cents - a.cents);
 }
+
+/** Quick-add suggestions for common Philippine household bills. */
+export const BILL_PRESETS = ['Meralco', 'Water', 'PLDT', 'Globe', 'Converge', 'Rent', 'Association dues'];
+
+/** The due date of a bill in a YYYY-MM month; day 31 becomes the 30th, 28th, etc. in shorter months. */
+export function billDueDate(month, dueDay) {
+  const [, last] = monthRange(month);
+  const lastDay = Number(last.slice(8));
+  return `${month}-${String(Math.min(Math.max(1, dueDay), lastDay)).padStart(2, '0')}`;
+}
+
+const daysBetween = (fromIso, toIso) =>
+  Math.round((new Date(toIso + 'T12:00') - new Date(fromIso + 'T12:00')) / 86400000);
+
+/**
+ * Where a bill stands for a month, as seen on `today` (YYYY-MM-DD).
+ * kind: 'paid' | 'overdue' | 'today' | 'soon' (within 5 days) | 'upcoming'
+ */
+export function billStatus(dueDay, month, today, paid) {
+  const due = billDueDate(month, dueDay);
+  if (paid) return { kind: 'paid', due, days: 0 };
+  const days = daysBetween(today, due);
+  if (days < 0) return { kind: 'overdue', due, days: -days };
+  if (days === 0) return { kind: 'today', due, days: 0 };
+  return { kind: days <= 5 ? 'soon' : 'upcoming', due, days };
+}

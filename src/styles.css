@@ -77,3 +77,36 @@ summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:
 code{font-size:.9em;background:var(--line);padding:1px 5px;border-radius:4px}
 @media(max-width:520px){.left{text-align:left}.brow{grid-template-columns:minmax(0,1fr) auto}.brow .track{grid-column:1/-1;grid-row:2}}
 @media(prefers-reduced-motion:reduce){.bar span{transition:none}}
+.cardhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.cardhead .link{padding:0}
+h3{font-size:19px;margin:18px 0 8px;font-weight:700}
+.billsum{margin:-4px 0 8px;color:var(--mute)}
+.billsum b{color:var(--ink)}
+.billsum.done{color:#2f9a5c;font-weight:600}
+.bill .status{font-weight:600}
+.bill.overdue .status{color:var(--over)}
+.bill.today .status,.bill.soon .status{color:light-dark(#b26b00,#ffc35a)}
+.bill.paid .status{color:#2f9a5c;font-weight:500}
+.bill.paid .what b,.bill.paid .day{opacity:.6}
+.bill.overdue .day b{color:var(--over)}
+.bill{grid-template-columns:auto minmax(0,1fr) auto}
+.tick{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:color-mix(in srgb,#2f9a5c 15%,transparent);color:#2f9a5c;font-weight:800;font-size:20px}
+.small{min-height:44px;padding:0 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--field);color:var(--ink);font:600 15px Figtree,sans-serif;cursor:pointer;white-space:nowrap}
+.small.payb{border-color:var(--band);display:flex;flex-direction:column;justify-content:center;line-height:1.15;padding-block:4px}
+.small .usual{font-weight:400;font-size:13px;color:var(--mute)}
+.small.danger{color:var(--over)}
+.billedit{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.payform input{min-height:44px;padding:8px 10px;font-size:16px;width:auto;flex:1 1 130px}
+.amt.sm{flex:1 1 120px}
+.amt.sm span{font-size:17px;left:12px}
+.amt.sm input{font-size:17px;padding-left:30px;width:100%}
+.confirm .go{background:var(--band);border-color:var(--band);color:#fff}
+.billform{border-top:1px solid var(--line);margin-top:12px;padding-top:4px}
+.bills-empty .billform{border-top:0}
+.presets{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:40px;padding:0 14px;border-radius:20px;border:1.5px solid var(--line);background:var(--field);color:var(--ink);font:500 15px Figtree,sans-serif;cursor:pointer}
+.chip[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.row3{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1.2fr);gap:10px}
+.formbtns{display:flex;align-items:center;gap:16px}
+.formbtns .primary{width:auto;padding:0 28px;min-height:50px;font-size:17px}
+@media(max-width:520px){.row3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.row3>div:first-child{grid-column:1/-1}}

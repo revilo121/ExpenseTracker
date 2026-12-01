@@ -48,3 +48,21 @@ describe('formatMoney', () => {
     expect(formatMoney(123456)).toBe('₱1,234.56');
   });
 });
+
+describe('bills', async () => {
+  const { billDueDate, billStatus } = await import('./lib.js');
+  it('clamps due days to the end of short months', () => {
+    expect(billDueDate('2027-02', 31)).toBe('2027-02-28');
+    expect(billDueDate('2026-12', 15)).toBe('2026-12-15');
+  });
+  it('works out paid, overdue, today, soon and upcoming', () => {
+    expect(billStatus(10, '2026-12', '2026-12-01', true).kind).toBe('paid');
+    expect(billStatus(10, '2026-12', '2026-12-13', false)).toMatchObject({ kind: 'overdue', days: 3 });
+    expect(billStatus(10, '2026-12', '2026-12-10', false).kind).toBe('today');
+    expect(billStatus(10, '2026-12', '2026-12-07', false)).toMatchObject({ kind: 'soon', days: 3 });
+    expect(billStatus(25, '2026-12', '2026-12-01', false)).toMatchObject({ kind: 'upcoming', days: 24 });
+    // a past month left unpaid is overdue; a future month is upcoming
+    expect(billStatus(5, '2026-11', '2026-12-01', false).kind).toBe('overdue');
+    expect(billStatus(5, '2027-01', '2026-12-01', false).kind).toBe('upcoming');
+  });
+});
