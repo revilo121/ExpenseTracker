@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { supabase } from './supabase.js';
 import { BILL_PRESETS, billStatus, formatMoney, isoDate, toCents } from './lib.js';
+import { celebrate } from './motion.js';
 
 const STATUS_TEXT = {
   paid: () => 'Paid',
@@ -57,7 +58,7 @@ export default function Bills({ month, expenses, onPaid, say }) {
     });
   }
 
-  async function savePayment(b) {
+  async function savePayment(b, btn) {
     const cents = toCents(paying.amount);
     if (!(cents > 0)) return say(`Please type how much the ${b.name} bill was.`, true);
     const { error } = await supabase.from('expenses').insert({
@@ -65,7 +66,9 @@ export default function Bills({ month, expenses, onPaid, say }) {
     });
     if (error) return say('Could not save the payment. Please try again.', true);
     setPaying(null);
-    say(`Marked ${b.name} as paid: ${formatMoney(cents)}.`);
+    const allPaid = unpaid.length === 1 && unpaid[0].id === b.id;
+    if (allPaid) celebrate(btn);
+    say(allPaid ? `All bills paid for this month. Well done!` : `Marked ${b.name} as paid: ${formatMoney(cents)}.`);
     onPaid(paying.date.slice(0, 7));
   }
 
@@ -96,7 +99,7 @@ export default function Bills({ month, expenses, onPaid, say }) {
   }
 
   return (
-    <section className="card">
+    <section className="card" data-guide="bills">
       <div className="cardhead">
         <h2>Bills this month</h2>
         {bills?.length > 0 && (
@@ -145,7 +148,7 @@ export default function Bills({ month, expenses, onPaid, say }) {
                   <div className="confirm payform">
                     <div className="amt sm"><span>₱</span><input aria-label="Amount paid" inputMode="decimal" autoFocus placeholder="0.00" value={paying.amount} onChange={(e) => setPaying({ ...paying, amount: e.target.value })} /></div>
                     <input type="date" aria-label="Date paid" value={paying.date} onChange={(e) => setPaying({ ...paying, date: e.target.value })} />
-                    <button type="button" className="yes go" onClick={() => savePayment(b)}>Save payment</button>
+                    <button type="button" className="yes go" onClick={(e) => savePayment(b, e.currentTarget)}>Save payment</button>
                     <button type="button" onClick={() => setPaying(null)}>Cancel</button>
                   </div>
                 )}

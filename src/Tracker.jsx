@@ -1,11 +1,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { supabase } from './supabase.js';
 import Bills from './Bills.jsx';
+import Guide from './Guide.jsx';
+import { useCountUp, useMounted } from './motion.js';
 import {
   CATEGORIES, categoryOf, formatMoney, isoDate, monthName, monthRange, shiftMonth, toCents, totalsByCategory,
 } from './lib.js';
 
 const THIS_MONTH = isoDate().slice(0, 7);
+const GUIDE_KEY = 'expense-tracker-guide-seen';
+const guideSeen = () => { try { return localStorage.getItem(GUIDE_KEY) === '1'; } catch { return true; } };
 
 export default function Tracker({ user }) {
   const [month, setMonth] = useState(THIS_MONTH);
@@ -15,6 +19,10 @@ export default function Tracker({ user }) {
   const [budgetText, setBudgetText] = useState('');
   const [msg, setMsg] = useState({ text: '', err: false });
   const [confirmId, setConfirmId] = useState(null);
+  const [guideOpen, setGuideOpen] = useState(!guideSeen());
+  const [dir, setDir] = useState('');
+  const [msgKey, setMsgKey] = useState(0);
+  const mounted = useMounted();
 
   const [amount, setAmount] = useState('');
   const [category, setCategory] = useState('groceries');
@@ -22,7 +30,7 @@ export default function Tracker({ user }) {
   const [note, setNote] = useState('');
   const amountRef = useRef(null);
 
-  const say = (text, err = false) => setMsg({ text, err });
+  const say = (text, err = false) => { setMsg({ text, err }); setMsgKey((k) => k + 1); };
 
   const load = useCallback(async (m) => {
     setLoading(true);
@@ -95,10 +103,12 @@ export default function Tracker({ user }) {
     setExpenses((xs) => xs.filter((x) => x.id !== id));
   }
 
-  const goTo = (m) => { setConfirmId(null); setMonth(m); };
+  const goTo = (m) => { setConfirmId(null); setDir(m > month ? 'next' : 'prev'); setMonth(m); };
+  const closeGuide = () => { setGuideOpen(false); try { localStorage.setItem(GUIDE_KEY, '1'); } catch { /* private mode */ } };
 
   const total = useMemo(() => expenses.reduce((s, x) => s + x.amount_cents, 0), [expenses]);
   const byCat = useMemo(() => totalsByCategory(expenses), [expenses]);
+  const shownTotal = useCountUp(total);
   const scale = Math.max(total, budget) || 1;
   const left = budget - total;
 
@@ -106,15 +116,17 @@ export default function Tracker({ user }) {
     <>
       <header className="band top">
         <div className="wrap">
-          <div className="nav">
+          <div className="nav" data-guide="months">
             <button className="arrow" aria-label="Previous month" onClick={() => goTo(shiftMonth(month, -1))}>‹</button>
-            <h1 className="title">{monthName(month)}</h1>
+            <h1 className="title"><span key={month} className={`slide ${dir}`}>{monthName(month)}</span></h1>
             {month !== THIS_MONTH && <button className="pill" onClick={() => goTo(THIS_MONTH)}>Back to this month</button>}
+            <button className="pill guideb" onClick={() => setGuideOpen(true)}>? Guide</button>
             <button className="arrow" aria-label="Next month" onClick={() => goTo(shiftMonth(month, 1))}>›</button>
           </div>
+          <div data-guide="total">
           <div className="sum">
             <div>
-              <div className="big">{formatMoney(total)}</div>
+              <div className="big">{formatMoney(shownTotal)}</div>
               <div className="sub">
                 {loading ? 'Loading…' : expenses.length
                   ? `spent on ${expenses.length} ${expenses.length === 1 ? 'thing' : 'things'}`
@@ -129,11 +141,12 @@ export default function Tracker({ user }) {
             )}
           </div>
           <div className="bar" aria-hidden="true">
-            {byCat.map((c) => <span key={c.id} style={{ width: `${(c.cents / scale) * 100}%`, background: c.color }} />)}
+            {byCat.map((c) => <span key={c.id} style={{ width: mounted ? `${(c.cents / scale) * 100}%` : 0, background: c.color }} />)}
             {budget > 0 && total > 0 && <i className="mark" style={{ left: `calc(${(budget / scale) * 100}% - 1.5px)` }} />}
           </div>
           <div className="legend">
             {byCat.map((c) => <span key={c.id}><i style={{ background: c.color }} />{c.name}</span>)}
+          </div>
           </div>
         </div>
       </header>
@@ -142,7 +155,7 @@ export default function Tracker({ user }) {
         <div className="wrap grid">
           <section className="card formcard">
             <h2>Add an expense</h2>
-            <form onSubmit={addExpense} noValidate>
+            <form onSubmit={addExpense} noValidate data-guide="add">
               <label htmlFor="amount">How much?</label>
               <div className="amt">
                 <span>₱</span>
@@ -168,9 +181,9 @@ export default function Tracker({ user }) {
                 </div>
               </div>
               <button className="primary" type="submit">Save expense</button>
-              <div className={'msg' + (msg.err ? ' err' : '')} role="status">{msg.text}</div>
+              <div key={msgKey} className={'msg' + (msg.err ? ' err' : msg.text ? ' ok' : '')} role="status">{msg.text}</div>
             </form>
-            <details>
+            <details data-guide="budget">
               <summary>Monthly budget</summary>
               <label htmlFor="budget">Budget for every month</label>
               <div className="amt">
@@ -185,13 +198,13 @@ export default function Tracker({ user }) {
             <Bills month={month} expenses={expenses} say={say}
               onPaid={(m) => { if (m !== month) setMonth(m); else load(month); }} />
 
-            <section className="card">
+            <section className="card" data-guide="breakdown">
               <h2>Where the money went</h2>
               <div className="brk">
                 {byCat.length ? byCat.map((c) => (
                   <div className="brow" key={c.id}>
                     <span className="n">{c.name}</span>
-                    <div className="track"><span style={{ width: `${(c.cents / byCat[0].cents) * 100}%`, background: c.color }} /></div>
+                    <div className="track"><span style={{ width: mounted ? `${(c.cents / byCat[0].cents) * 100}%` : 0, background: c.color }} /></div>
                     <span className="v">{formatMoney(c.cents)}<span className="p">{Math.round((c.cents / total) * 100)}%</span></span>
                   </div>
                 )) : (
@@ -200,7 +213,7 @@ export default function Tracker({ user }) {
               </div>
             </section>
 
-            <section className="card">
+            <section className="card" data-guide="list">
               <h2>Every expense</h2>
               <ul className="list">
                 {expenses.length ? expenses.map((x) => {
@@ -233,6 +246,7 @@ export default function Tracker({ user }) {
           <button className="link" onClick={() => supabase.auth.signOut()}>Sign out</button>
         </div>
       </main>
+      {guideOpen && <Guide onClose={closeGuide} />}
     </>
   );
 }

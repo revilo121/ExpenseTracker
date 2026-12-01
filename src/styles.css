@@ -110,3 +110,55 @@ h3{font-size:19px;margin:18px 0 8px;font-weight:700}
 .formbtns{display:flex;align-items:center;gap:16px}
 .formbtns .primary{width:auto;padding:0 28px;min-height:50px;font-size:17px}
 @media(max-width:520px){.row3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.row3>div:first-child{grid-column:1/-1}}
+
+/* ---------- Motion ---------- */
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes slideNext{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
+@keyframes slidePrev{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
+@keyframes itemIn{from{opacity:0;transform:translateX(-10px);background:color-mix(in srgb,var(--band) 12%,transparent)}to{opacity:1;transform:none;background:transparent}}
+@keyframes pop{0%{transform:scale(0)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
+@keyframes msgIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+@keyframes shake{20%,60%{transform:translateX(-4px)}40%,80%{transform:translateX(4px)}}
+@keyframes confetti{0%{opacity:1;transform:translate(0,0) rotate(0)}100%{opacity:0;transform:translate(var(--dx),calc(var(--dy) + 160px)) rotate(var(--rot))}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes cardUp{from{opacity:0;transform:translate(-50%,24px)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,216,74,.55),0 0 0 9999px rgba(0,0,0,.55)}50%{box-shadow:0 0 0 8px rgba(255,216,74,0),0 0 0 9999px rgba(0,0,0,.55)}}
+.top .wrap>*{animation:rise .5s cubic-bezier(.2,.8,.2,1) both}
+.top .wrap>*:nth-child(2){animation-delay:.08s}
+.grid>*,.stack>*{animation:rise .55s cubic-bezier(.2,.8,.2,1) both}
+.grid>.stack{animation:none}
+.stack>*:nth-child(1){animation-delay:.12s}
+.stack>*:nth-child(2){animation-delay:.2s}
+.stack>*:nth-child(3){animation-delay:.28s}
+.slide{display:inline-block}
+.slide.next{animation:slideNext .35s ease-out}
+.slide.prev{animation:slidePrev .35s ease-out}
+.bar span{transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.track span{transition:width .7s cubic-bezier(.2,.8,.2,1) .15s}
+.item{animation:itemIn .45s ease-out both}
+.tick{animation:pop .45s cubic-bezier(.2,.8,.2,1.4) both}
+.msg.ok,.msg.err{animation:msgIn .25s ease-out}
+.msg.err{animation:msgIn .25s ease-out,shake .35s ease-in-out .05s}
+.primary,.small,.cat,.chip,.arrow,.pill{transition:transform .12s,filter .15s,background .15s}
+.primary:active,.small:active,.cat:active,.chip:active,.arrow:active,.pill:active{transform:scale(.96)}
+.cat[aria-pressed=true] i{animation:pop .3s ease-out}
+.confetti{position:fixed;width:9px;height:12px;z-index:60;pointer-events:none;animation:confetti 1.2s cubic-bezier(.15,.6,.4,1) forwards}
+
+/* ---------- Guide ---------- */
+.guideb{padding:10px 14px}
+.guide{position:fixed;inset:0;z-index:50}
+.guide .dim{position:fixed;inset:0;background:rgba(0,0,0,.55);animation:fadeIn .25s}
+.guide .spot{position:fixed;border-radius:18px;pointer-events:none;box-shadow:0 0 0 9999px rgba(0,0,0,.55);outline:3px solid #ffd84a;transition:top .35s cubic-bezier(.2,.8,.2,1),left .35s cubic-bezier(.2,.8,.2,1),width .35s cubic-bezier(.2,.8,.2,1),height .35s cubic-bezier(.2,.8,.2,1);animation:pulse 2s ease-in-out infinite}
+.guidecard{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(520px,calc(100% - 32px));background:var(--bg);color:var(--ink);border-radius:18px;padding:20px 22px 16px;box-shadow:0 12px 40px rgba(0,0,0,.35);animation:cardUp .35s cubic-bezier(.2,.8,.2,1)}
+.guidecard h2{font-size:22px;margin:10px 0 6px}
+.guidecard p{margin:0 0 14px;font-size:17px}
+.gsteps{display:flex;gap:5px}
+.gsteps span{height:5px;flex:1;border-radius:3px;background:var(--line);transition:background .3s}
+.gsteps span.done{background:color-mix(in srgb,var(--band) 45%,var(--line))}
+.gsteps span.on{background:var(--band)}
+.gbtns{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.gbtns .gap{flex:1}
+.small.go{background:var(--band);border-color:var(--band);color:#fff;padding:0 20px}
+:root:not([data-theme]) .guidecard,.guidecard{border:1px solid var(--line)}
+
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:1ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:1ms!important}}
