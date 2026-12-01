@@ -228,3 +228,29 @@ h3{font-size:19px;margin:18px 0 8px;font-weight:700}
   .calpanel{top:auto;translate:none;left:8px;right:8px;bottom:max(8px,env(safe-area-inset-bottom,0px));width:auto;max-height:62svh;padding:16px;border-radius:18px;animation:sheetIn .35s cubic-bezier(.2,.8,.2,1)}
   .calpanel .calsum{font-size:15px}
 }
+
+/* ---------- Scan a bill ---------- */
+@keyframes scanline{0%{top:0}50%{top:calc(100% - 3px)}100%{top:0}}
+.scanb{display:flex;align-items:center;gap:14px;width:100%;margin-top:16px;padding:14px 16px;border:1.5px dashed var(--band);border-radius:12px;background:var(--field);color:var(--band);font:inherit;text-align:left;cursor:pointer;transition:background .15s,transform .12s}
+.scanb:hover{background:color-mix(in srgb,var(--band) 7%,var(--field))}
+.scanb:active{transform:scale(.98)}
+.scanb svg{flex:none}
+.scanb b{display:block;font-size:17px}
+.scanb small{display:block;color:var(--mute);font-size:14px;line-height:1.35}
+.scanbox{margin-top:16px;padding:16px;border:1.5px solid var(--line);border-radius:14px;background:var(--field);animation:rise .35s cubic-bezier(.2,.8,.2,1)}
+.scanbox[role=status]{display:flex;gap:14px;align-items:center}
+.scanthumb{width:72px;height:96px;object-fit:cover;border-radius:8px;border:1px solid var(--line);flex:none}
+.scanthumb.reading{position:relative}
+.scanread{flex:1}
+.scanread b{display:block;margin-bottom:8px}
+.scanread small{color:var(--mute);font-size:14px}
+.scanprog{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin-bottom:6px}
+.scanprog span{display:block;height:100%;background:var(--band);border-radius:5px;transition:width .3s}
+.scanhead{display:flex;gap:14px;align-items:flex-start}
+.scanhead h3{margin:2px 0 4px}
+.scanhead p{margin:0;font-size:15px}
+.scanmatch{display:block;margin-top:6px;color:var(--band);font-weight:600;font-size:14px}
+.scanbtns{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:18px}
+.scanbtns .primary{width:auto;margin:0;padding:0 22px;min-height:50px;font-size:17px}
+.scanraw summary{font-size:15px;color:var(--mute)}
+.scanraw pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;max-height:200px;overflow:auto;background:var(--panel);padding:10px;border-radius:8px;margin:0 0 6px}

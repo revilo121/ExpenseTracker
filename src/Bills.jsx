@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { supabase } from './supabase.js';
-import { BILL_PRESETS, billStatus, formatMoney, isoDate, toCents } from './lib.js';
+import { BILL_PRESETS, billStatus, formatMoney, isoDate, ordinal, toCents } from './lib.js';
+import ScanBill from './ScanBill.jsx';
 import { celebrate } from './motion.js';
 
 const STATUS_TEXT = {
@@ -181,11 +182,11 @@ export default function Bills({ month, expenses, onPaid, say, onBillsChange }) {
           </div>
         </form>
       )}
+
+      {bills !== null && (
+        <ScanBill bills={bills} say={say} onSaved={(m) => { loadBills(); if (m) onPaid(m); }} />
+      )}
     </section>
   );
 }
 
-function ordinal(n) {
-  const s = n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th';
-  return n + s;
-}

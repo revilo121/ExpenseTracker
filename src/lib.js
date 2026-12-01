@@ -105,3 +105,9 @@ export function compactMoney(cents) {
   if (p < 1e6) return '₱' + Math.round(p / 1000) + 'k';
   return '₱' + (Math.round(p / 1e5) / 10).toString().replace(/\.0$/, '') + 'M';
 }
+
+/** 1st, 2nd, 3rd, 4th … 11th, 12th, 13th … 21st */
+export function ordinal(n) {
+  const s = n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th';
+  return n + s;
+}

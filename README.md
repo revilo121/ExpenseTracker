@@ -5,6 +5,7 @@ A simple monthly expense tracker, built for everyday use on a phone or computer.
 - Add an expense in a few taps: amount, category, date, optional note
 - See the month's total, a colour bar by category, and how much budget is left
 - Keep a list of monthly bills (Meralco, water, PLDT…) with due dates; see what's paid, due soon, or overdue, and mark a bill paid in one tap
+- Scan a bill: take a photo and the amount due, due date and biller are read on the phone (free, offline-capable OCR with Tesseract.js) for you to check and save
 - A calendar of the month behind a Calendar tab on the side: opens as a floating panel (the page stays usable), each day shaded by spending, bill due dates marked; tap a day to see its expenses
 - Browse past months, delete mistakes
 - A step-by-step guide on first visit (reopen anytime with the Guide button), and gentle animations that turn off when the device asks for reduced motion
@@ -50,6 +51,8 @@ src/
   Tracker.jsx   the monthly view: totals, add form, breakdown, list
   Bills.jsx     monthly bills with due dates and paid status
   Calendar.jsx  month calendar of daily spending and bill due dates
+  ScanBill.jsx  photo a bill, read it with OCR, review and save
+  billScan.js   finds the biller, amount due and due date in OCR text (tested)
   Guide.jsx     the step-by-step tour
   motion.js     count-up, confetti, and other animation helpers
   lib.js        categories, money and date helpers (tested in lib.test.js)
