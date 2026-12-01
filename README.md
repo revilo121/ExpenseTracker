@@ -1,2 +1,51 @@
 # ExpenseTracker
-A monthly expense tracker
+
+A simple monthly expense tracker, built for everyday use on a phone or computer.
+
+- Add an expense in a few taps: amount, category, date, optional note
+- See the month's total, a colour bar by category, and how much budget is left
+- Browse past months, delete mistakes
+- Each person signs in with email and password; data syncs across devices
+
+Built with React + Vite, with [Supabase](https://supabase.com) (free tier) for login and the database. Hosted on GitHub Pages.
+
+## One-time setup
+
+### 1. Create the Supabase project
+1. Sign up at [supabase.com](https://supabase.com) and create a new project (the free plan is plenty).
+2. Open **SQL Editor → New query**, paste the contents of [`supabase/schema.sql`](supabase/schema.sql), and click **Run**. This creates the tables and the security rules that keep each person's data private.
+3. Open **Project Settings → API** and note the **Project URL** and the **anon public** key.
+4. Optional: under **Authentication → Sign In / Providers → Email**, turn off **Confirm email** if you don't want new accounts to need an email confirmation.
+
+### 2. Run it locally
+```bash
+npm install
+cp .env.example .env.local   # then paste your Project URL and anon key into it
+npm run dev
+```
+
+### 3. Put it online (GitHub Pages)
+1. In this repo on GitHub: **Settings → Secrets and variables → Actions → New repository secret**. Add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`.
+2. **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+3. Push to `main`. The site appears at `https://<your-username>.github.io/ExpenseTracker/`.
+4. In Supabase, **Authentication → URL Configuration**: set **Site URL** to that address so confirmation emails link back to it.
+
+The anon key is safe to ship in a public site: what it can do is limited by the row-level security rules in `schema.sql`.
+
+## Scripts
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Start the local dev server |
+| `npm test` | Run the unit tests |
+| `npm run build` | Build the production site into `dist/` |
+
+## Project layout
+```
+src/
+  App.jsx       session handling: setup notice, sign-in, or tracker
+  Auth.jsx      sign in / create account
+  Tracker.jsx   the monthly view: totals, add form, breakdown, list
+  lib.js        categories, money and date helpers (tested in lib.test.js)
+  supabase.js   Supabase client from env vars
+supabase/schema.sql   tables + row-level security
+```

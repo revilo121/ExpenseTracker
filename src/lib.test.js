@@ -1,0 +1,43 @@
+import { describe, expect, it } from 'vitest';
+import { monthRange, shiftMonth, toCents, totalsByCategory } from './lib.js';
+
+describe('toCents', () => {
+  it('parses plain and formatted amounts', () => {
+    expect(toCents('12')).toBe(1200);
+    expect(toCents('12.5')).toBe(1250);
+    expect(toCents('$1,200.99')).toBe(120099);
+    expect(toCents('0.1')).toBe(10);
+  });
+  it('rejects junk', () => {
+    expect(toCents('')).toBeNaN();
+    expect(toCents('abc')).toBeNaN();
+    expect(toCents('1.2.3')).toBeNaN();
+  });
+});
+
+describe('months', () => {
+  it('shifts across year boundaries', () => {
+    expect(shiftMonth('2026-01', -1)).toBe('2025-12');
+    expect(shiftMonth('2026-12', 1)).toBe('2027-01');
+  });
+  it('knows month lengths, including leap years', () => {
+    expect(monthRange('2028-02')).toEqual(['2028-02-01', '2028-02-29']);
+    expect(monthRange('2026-04')).toEqual(['2026-04-01', '2026-04-30']);
+  });
+});
+
+describe('totalsByCategory', () => {
+  it('sums, sorts, and maps unknown categories to Other', () => {
+    const t = totalsByCategory([
+      { category: 'groceries', amount_cents: 500 },
+      { category: 'bills', amount_cents: 2000 },
+      { category: 'groceries', amount_cents: 700 },
+      { category: 'mystery', amount_cents: 100 },
+    ]);
+    expect(t.map((c) => [c.id, c.cents])).toEqual([
+      ['bills', 2000],
+      ['groceries', 1200],
+      ['other', 100],
+    ]);
+  });
+});

@@ -1,0 +1,228 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { supabase } from './supabase.js';
+import {
+  CATEGORIES, categoryOf, formatMoney, isoDate, monthName, monthRange, shiftMonth, toCents, totalsByCategory,
+} from './lib.js';
+
+const THIS_MONTH = isoDate().slice(0, 7);
+
+export default function Tracker({ user }) {
+  const [month, setMonth] = useState(THIS_MONTH);
+  const [expenses, setExpenses] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [budget, setBudget] = useState(0);
+  const [budgetText, setBudgetText] = useState('');
+  const [msg, setMsg] = useState({ text: '', err: false });
+  const [confirmId, setConfirmId] = useState(null);
+
+  const [amount, setAmount] = useState('');
+  const [category, setCategory] = useState('groceries');
+  const [date, setDate] = useState(isoDate());
+  const [note, setNote] = useState('');
+  const amountRef = useRef(null);
+
+  const say = (text, err = false) => setMsg({ text, err });
+
+  const load = useCallback(async (m) => {
+    setLoading(true);
+    const [from, to] = monthRange(m);
+    const { data, error } = await supabase
+      .from('expenses')
+      .select('id, amount_cents, category, note, spent_on, created_at')
+      .gte('spent_on', from)
+      .lte('spent_on', to)
+      .order('spent_on', { ascending: false })
+      .order('created_at', { ascending: false });
+    setLoading(false);
+    if (error) return say('Could not load expenses. Check your connection and try again.', true);
+    setExpenses(data);
+  }, []);
+
+  useEffect(() => { load(month); }, [month, load]);
+
+  useEffect(() => {
+    supabase.from('settings').select('budget_cents').maybeSingle().then(({ data }) => {
+      const c = data?.budget_cents || 0;
+      setBudget(c);
+      setBudgetText(c ? String(c / 100) : '');
+    });
+  }, []);
+
+  // Save the budget a moment after typing stops.
+  const budgetTimer = useRef(null);
+  function onBudget(text) {
+    setBudgetText(text);
+    const c = text.trim() ? Math.max(0, toCents(text) || 0) : 0;
+    setBudget(c);
+    clearTimeout(budgetTimer.current);
+    budgetTimer.current = setTimeout(async () => {
+      const { error } = await supabase.from('settings').upsert({ user_id: user.id, budget_cents: c });
+      if (error) say('Could not save the budget.', true);
+    }, 800);
+  }
+
+  async function addExpense(e) {
+    e.preventDefault();
+    const cents = toCents(amount);
+    if (!(cents > 0)) {
+      say('Please type how much it cost.', true);
+      amountRef.current?.focus();
+      return;
+    }
+    const row = { amount_cents: cents, category, note: note.trim().slice(0, 80), spent_on: date || isoDate() };
+    const { error } = await supabase.from('expenses').insert(row);
+    if (error) return say('Could not save. Please try again.', true);
+    say(`Saved ${formatMoney(cents)} for ${categoryOf(category).name}.`);
+    setAmount('');
+    setNote('');
+    const m = row.spent_on.slice(0, 7);
+    if (m !== month) setMonth(m);
+    else load(month);
+    amountRef.current?.focus();
+  }
+
+  async function remove(id) {
+    setConfirmId(null);
+    const { error } = await supabase.from('expenses').delete().eq('id', id);
+    if (error) return say('Could not delete. Please try again.', true);
+    setExpenses((xs) => xs.filter((x) => x.id !== id));
+  }
+
+  const goTo = (m) => { setConfirmId(null); setMonth(m); };
+
+  const total = useMemo(() => expenses.reduce((s, x) => s + x.amount_cents, 0), [expenses]);
+  const byCat = useMemo(() => totalsByCategory(expenses), [expenses]);
+  const scale = Math.max(total, budget) || 1;
+  const left = budget - total;
+
+  return (
+    <>
+      <header className="band top">
+        <div className="wrap">
+          <div className="nav">
+            <button className="arrow" aria-label="Previous month" onClick={() => goTo(shiftMonth(month, -1))}>‹</button>
+            <h1 className="title">{monthName(month)}</h1>
+            {month !== THIS_MONTH && <button className="pill" onClick={() => goTo(THIS_MONTH)}>Back to this month</button>}
+            <button className="arrow" aria-label="Next month" onClick={() => goTo(shiftMonth(month, 1))}>›</button>
+          </div>
+          <div className="sum">
+            <div>
+              <div className="big">{formatMoney(total)}</div>
+              <div className="sub">
+                {loading ? 'Loading…' : expenses.length
+                  ? `spent on ${expenses.length} ${expenses.length === 1 ? 'thing' : 'things'}`
+                  : month === THIS_MONTH ? 'nothing yet this month' : 'nothing recorded'}
+              </div>
+            </div>
+            {budget > 0 && (
+              <div className={'left' + (left < 0 ? ' over' : '')}>
+                <b>{left >= 0 ? formatMoney(left) : `${formatMoney(-left)} over`}</b>
+                {left >= 0 ? 'left of ' : 'budget of '}{formatMoney(budget)}
+              </div>
+            )}
+          </div>
+          <div className="bar" aria-hidden="true">
+            {byCat.map((c) => <span key={c.id} style={{ width: `${(c.cents / scale) * 100}%`, background: c.color }} />)}
+            {budget > 0 && total > 0 && <i className="mark" style={{ left: `calc(${(budget / scale) * 100}% - 1.5px)` }} />}
+          </div>
+          <div className="legend">
+            {byCat.map((c) => <span key={c.id}><i style={{ background: c.color }} />{c.name}</span>)}
+          </div>
+        </div>
+      </header>
+
+      <main className="band">
+        <div className="wrap grid">
+          <section className="card formcard">
+            <h2>Add an expense</h2>
+            <form onSubmit={addExpense} noValidate>
+              <label htmlFor="amount">How much?</label>
+              <div className="amt">
+                <span>$</span>
+                <input id="amount" ref={amountRef} inputMode="decimal" autoComplete="off" placeholder="0.00"
+                  value={amount} onChange={(e) => setAmount(e.target.value)} />
+              </div>
+              <label>What was it for?</label>
+              <div className="cats">
+                {CATEGORIES.map((c) => (
+                  <button type="button" key={c.id} className="cat" aria-pressed={category === c.id} onClick={() => setCategory(c.id)}>
+                    <i style={{ background: c.color }} />{c.name}
+                  </button>
+                ))}
+              </div>
+              <div className="row2">
+                <div>
+                  <label htmlFor="date">Date</label>
+                  <input type="date" id="date" value={date} onChange={(e) => setDate(e.target.value)} />
+                </div>
+                <div>
+                  <label htmlFor="note">Note (optional)</label>
+                  <input id="note" maxLength={80} placeholder="e.g. Walmart" value={note} onChange={(e) => setNote(e.target.value)} />
+                </div>
+              </div>
+              <button className="primary" type="submit">Save expense</button>
+              <div className={'msg' + (msg.err ? ' err' : '')} role="status">{msg.text}</div>
+            </form>
+            <details>
+              <summary>Monthly budget</summary>
+              <label htmlFor="budget">Budget for every month</label>
+              <div className="amt">
+                <span>$</span>
+                <input id="budget" inputMode="decimal" placeholder="e.g. 2000" value={budgetText} onChange={(e) => onBudget(e.target.value)} />
+              </div>
+              <p className="note">Leave empty for no budget. The white line on the bar shows where it ends.</p>
+            </details>
+          </section>
+
+          <div className="stack">
+            <section className="card">
+              <h2>Where the money went</h2>
+              <div className="brk">
+                {byCat.length ? byCat.map((c) => (
+                  <div className="brow" key={c.id}>
+                    <span className="n">{c.name}</span>
+                    <div className="track"><span style={{ width: `${(c.cents / byCat[0].cents) * 100}%`, background: c.color }} /></div>
+                    <span className="v">{formatMoney(c.cents)}<span className="p">{Math.round((c.cents / total) * 100)}%</span></span>
+                  </div>
+                )) : (
+                  <div className="empty"><b>Nothing spent yet</b>Each category will show up here as you add expenses.</div>
+                )}
+              </div>
+            </section>
+
+            <section className="card">
+              <h2>Every expense</h2>
+              <ul className="list">
+                {expenses.length ? expenses.map((x) => {
+                  const c = categoryOf(x.category);
+                  const d = new Date(x.spent_on + 'T12:00');
+                  return (
+                    <li className="item" key={x.id}>
+                      <div className="day"><b>{d.getDate()}</b><small>{d.toLocaleDateString(undefined, { weekday: 'short' })}</small></div>
+                      <div className="what"><b>{x.note || c.name}</b><small><i style={{ background: c.color }} />{c.name}</small></div>
+                      <span className="money">{formatMoney(x.amount_cents)}</span>
+                      <button className="del" aria-label="Delete" onClick={() => setConfirmId(x.id)}>✕</button>
+                      {confirmId === x.id && (
+                        <div className="confirm">
+                          Delete {formatMoney(x.amount_cents)} for {x.note || c.name}?
+                          <button className="yes" onClick={() => remove(x.id)}>Delete</button>
+                          <button onClick={() => setConfirmId(null)}>Keep it</button>
+                        </div>
+                      )}
+                    </li>
+                  );
+                }) : (
+                  <li className="empty"><b>No expenses in {monthName(month)}</b>Add the first one with the form.</li>
+                )}
+              </ul>
+            </section>
+          </div>
+        </div>
+        <div className="wrap foot">
+          <span>Signed in as {user.email}</span>
+          <button className="link" onClick={() => supabase.auth.signOut()}>Sign out</button>
+        </div>
+      </main>
+    </>
+  );
+}
