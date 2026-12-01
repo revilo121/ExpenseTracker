@@ -48,3 +48,66 @@ describe('parseBill', () => {
     expect(parseBill('a blurry photo of a cat')).toEqual({ biller: null, amountCents: null, dueDate: null });
   });
 });
+
+// Excerpts of real OCR output from phone photos of actual bills (personal details removed).
+describe('parseBill on real phone photos', () => {
+  it('Baliwag Water District: amount printed beside its label, late-payment total below', () => {
+    const page = `BALIWAG WATER Disticy
+      Reading Date: 2q;6-11-13
+      Bill Period: 10/13/2026 - 1!/17 "2026
+      Franchise Tax(2%) aE ne La
+      Septage/Environmental Fee 81.00
+      te PHP 1.375.6 1
+      TOTAL MONT DUE 11/24/2026
+      TTT PENALTY HOR LAREFAYMENT 6.40
+      es — PHP 1,460.11`;
+    const sparse = `BALIWAG WATER DisTg,c
+      10/13/2026
+      11/17 "2026
+      81.00
+      PHP
+      TOTAL AMOUNT DUE
+      11 /24/2026
+      DUE DATE
+      LATE PAYMENT
+      16.40
+      PHP 1,460.11
+      TOTAL AMOUNT AFTER DUE DATE`;
+    expect(parseBill([page, sparse], '2026-12-01')).toEqual({ biller: 'Baliwag Water', amountCents: 137561, dueDate: '2026-11-24' });
+  });
+
+  it('Meralco: garbled "Please Pay", peso sign read as p, space for a comma', () => {
+    const page = `No 2115, Voice
+      tere  Addroas; Nt prc MERALC ;
+      Customer Account Number (CAN) Due Date
+      0610727571 03 Dec 2026
+      a lease Pay
+      1 lease Fa
+      3,039.59`;
+    const sparse = `MERALCO
+      Due Dat
+      03 Dec 2026
+      se Pay
+      p3 039.59`;
+    expect(parseBill([page, sparse], '2026-12-01')).toEqual({ biller: 'Meralco', amountCents: 303959, dueDate: '2026-12-03' });
+    expect(parseBill(sparse, '2026-12-01')).toEqual({ biller: 'Meralco', amountCents: 303959, dueDate: '2026-12-03' });
+  });
+
+  it('browser readings: stray space after a thousands separator, no Meralco logo text', () => {
+    const water = `BALIWAG WATER Distp;c
+      Reading Date: 2026-11-13
+      PHP 1. 375.61
+      Hi Ad ott Ee ¢ PHP 1,460.11
+      TOTAL AMOUNT AFTER DUE ATE | a`;
+    expect(parseBill(water, '2026-12-01').amountCents).toBe(137561);
+    const meralco = `Customer Account Number (CAN) Due Date
+      0610727571 03 Dec 2026
+      se Pay
+      p3,039.59`;
+    expect(parseBill(meralco, '2026-12-01')).toEqual({ biller: 'Meralco', amountCents: 303959, dueDate: '2026-12-03' });
+  });
+
+  it('ignores implausible dates like a misread year', () => {
+    expect(parseBill('Bill Period 10/13/2028\nDue on 11/24/2026', '2026-12-01').dueDate).toBe('2026-11-24');
+  });
+});
