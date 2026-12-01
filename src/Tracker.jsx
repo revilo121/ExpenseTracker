@@ -5,7 +5,7 @@ import Guide from './Guide.jsx';
 import Calendar from './Calendar.jsx';
 import { useCountUp, useMounted } from './motion.js';
 import {
-  CATEGORIES, categoryOf, formatMoney, isoDate, monthName, monthRange, shiftMonth, toCents, totalsByCategory,
+  CATEGORIES, billStatus, categoryOf, formatMoney, isoDate, monthName, monthRange, shiftMonth, toCents, totalsByCategory,
 } from './lib.js';
 
 const THIS_MONTH = isoDate().slice(0, 7);
@@ -117,16 +117,25 @@ export default function Tracker({ user }) {
   const scale = Math.max(total, budget) || 1;
   const left = budget - total;
 
+  // Bills needing attention this month (overdue, due today or within 5 days), for the header reminder.
+  const urgent = month !== THIS_MONTH ? [] : bills
+    .map((b) => ({ name: b.name, s: billStatus(b.due_day, month, isoDate(), expenses.some((x) => x.bill_id === b.id)) }))
+    .filter((b) => ['overdue', 'today', 'soon'].includes(b.s.kind))
+    .sort((a, b) => a.s.due.localeCompare(b.s.due));
+  const urgentText = (b) => b.s.kind === 'overdue' ? `${b.name} is overdue`
+    : b.s.kind === 'today' ? `${b.name} is due today`
+    : `${b.name} due ${b.s.days === 1 ? 'tomorrow' : `in ${b.s.days} days`}`;
+
   return (
     <>
       <header className="band top">
         <div className="wrap">
           <div className="nav" data-guide="months">
-            <button className="arrow" aria-label="Previous month" onClick={() => goTo(shiftMonth(month, -1))}>‹</button>
+            <button className="arrow prevb" aria-label="Previous month" onClick={() => goTo(shiftMonth(month, -1))}>‹</button>
             <h1 className="title"><span key={month} className={`slide ${dir}`}>{monthName(month)}</span></h1>
-            {month !== THIS_MONTH && <button className="pill" onClick={() => goTo(THIS_MONTH)}>Back to this month</button>}
-            <button className="pill guideb" onClick={() => setGuideOpen(true)}>? Guide</button>
-            <button className="arrow" aria-label="Next month" onClick={() => goTo(shiftMonth(month, 1))}>›</button>
+            {month !== THIS_MONTH && <button className="pill backb" onClick={() => goTo(THIS_MONTH)}>Back to this month</button>}
+            <button className="pill guideb" aria-label="Open the guide" onClick={() => setGuideOpen(true)}>?<span className="gl"> Guide</span></button>
+            <button className="arrow nextb" aria-label="Next month" onClick={() => goTo(shiftMonth(month, 1))}>›</button>
           </div>
           <div data-guide="total">
           <div className="sum">
@@ -153,6 +162,14 @@ export default function Tracker({ user }) {
             {byCat.map((c) => <span key={c.id}><i style={{ background: c.color }} />{c.name}</span>)}
           </div>
           </div>
+          {urgent.length > 0 && (
+            <button type="button" className={`duechip${urgent[0].s.kind === 'overdue' ? ' late' : ''}`}
+              onClick={() => document.querySelector('[data-guide="bills"]')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a6 6 0 0 0-6 6v3.5L4.5 16h15L18 12.5V9a6 6 0 0 0-6-6zM10 19a2 2 0 0 0 4 0" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"/></svg>
+              <span>{urgentText(urgent[0])}{urgent.length > 1 && ` · ${urgent.length - 1} more`}</span>
+              <span aria-hidden="true">›</span>
+            </button>
+          )}
         </div>
       </header>
 
@@ -182,7 +199,7 @@ export default function Tracker({ user }) {
                 </div>
                 <div>
                   <label htmlFor="note">Note (optional)</label>
-                  <input id="note" maxLength={80} placeholder="e.g. SM Supermarket" value={note} onChange={(e) => setNote(e.target.value)} />
+                  <input id="note" maxLength={80} placeholder="e.g. Puregold" value={note} onChange={(e) => setNote(e.target.value)} />
                 </div>
               </div>
               <button className="primary" type="submit">Save expense</button>

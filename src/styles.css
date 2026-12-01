@@ -254,3 +254,46 @@ h3{font-size:19px;margin:18px 0 8px;font-weight:700}
 .scanbtns .primary{width:auto;margin:0;padding:0 22px;min-height:50px;font-size:17px}
 .scanraw summary{font-size:15px;color:var(--mute)}
 .scanraw pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;max-height:200px;overflow:auto;background:var(--panel);padding:10px;border-radius:8px;margin:0 0 6px}
+
+/* ---------- Phone polish ---------- */
+html{-webkit-text-size-adjust:100%}
+button,summary,a,input,label{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.what b{overflow-wrap:break-word}
+.duechip{display:inline-flex;align-items:center;gap:8px;margin-top:16px;min-height:44px;padding:8px 16px;border:0;border-radius:22px;background:#fff3cf;color:#6b4500;font:600 16px Figtree,sans-serif;cursor:pointer;text-align:left;animation:rise .5s cubic-bezier(.2,.8,.2,1) .2s both;transition:transform .12s}
+.duechip.late{background:#ffe1dc;color:#8f2414}
+.duechip:active{transform:scale(.97)}
+.duechip svg{flex:none}
+@media(max-width:600px){
+  .top{padding-top:calc(env(safe-area-inset-top,0px) + 14px);padding-bottom:22px}
+  .nav{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:8px;align-items:center}
+  .nav .prevb{order:1}.nav .title{order:2}.nav .nextb{order:3}.nav .guideb{order:4}
+  .nav .backb{order:5;grid-column:1/-1;justify-self:start;padding:8px 14px;min-height:40px}
+  .title{font-size:clamp(22px,6.6vw,28px);text-align:center;white-space:nowrap}
+  .arrow{width:44px;height:44px}
+  .guideb{width:44px;height:44px;padding:0;border-radius:50%;font-size:19px;display:grid;place-items:center}
+  .guideb .gl{display:none}
+  .sum{margin-top:14px;gap:10px}
+  .big{font-size:clamp(40px,12vw,52px)}
+  .sub{font-size:16px;margin-top:4px}
+  .left{font-size:15px}
+  .left b{font-size:21px}
+  .bar{height:22px;margin-top:14px}
+  .legend{font-size:14px;gap:4px 12px;margin-top:10px}
+  .duechip{margin-top:14px;width:100%;font-size:15px}
+  .duechip span:nth-child(2){flex:1}
+  .band:not(.top){padding-top:18px;padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+  .grid{gap:18px}
+  .card{padding:18px 16px;border-radius:14px}
+  h2{font-size:22px}
+  .cat{font-size:15px;padding:8px 10px;gap:7px}
+  .item{gap:10px}
+  .day{width:40px}
+  .money{font-size:16px}
+  .del{width:40px;height:44px}
+  /* Calendar: a round button in the bottom corner instead of an edge tab, so it never covers content */
+  .caltab{top:auto;bottom:calc(18px + env(safe-area-inset-bottom,0px));right:calc(16px + env(safe-area-inset-right,0px));transform:none;width:60px;height:60px;padding:0;border-radius:50%;justify-content:center;box-shadow:0 8px 22px rgba(0,0,0,.25);animation:pop .45s cubic-bezier(.2,.8,.2,1.4) .4s both}
+  .caltab:hover{padding:0}
+  .caltab svg{width:26px;height:26px}
+  .caltab span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .foot{padding-bottom:8px}
+}

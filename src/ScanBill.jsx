@@ -129,11 +129,13 @@ export default function ScanBill({ bills, say, onSaved }) {
 
   return (
     <>
-      <input ref={input} type="file" accept="image/*" capture="environment" hidden onChange={onFile} />
+      {/* No "capture" attribute on purpose: phones then ask whether to take a photo or pick one
+          from the photo library (iPhone: Photo Library / Take Photo / Choose File). */}
+      <input ref={input} type="file" accept="image/*" hidden onChange={onFile} />
       {stage === 'idle' && (
         <button type="button" className="scanb" onClick={() => input.current?.click()}>
           <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.6l1.4-2h5l1.4 2h1.6A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"/><circle cx="12" cy="12.5" r="3.5" fill="none" stroke="currentColor" strokeWidth="2"/></svg>
-          <span><b>Scan a bill</b><small>Take a photo and we'll fill in the amount and due date</small></span>
+          <span><b>Scan a bill</b><small>Take a photo or choose one from your photos. We'll fill in the amount and due date.</small></span>
         </button>
       )}
 
